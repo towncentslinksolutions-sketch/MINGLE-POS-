@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   LayoutDashboard, ShoppingCart, Package, Users, BarChart3, Bell,
   Search, Menu, X, TrendingUp, Receipt, Wallet, Clock3, RefreshCw,
-  LogOut, ShieldCheck, AlertCircle, UserCog, Scissors, ClipboardList
+  LogOut, ShieldCheck, AlertCircle, UserCog, Scissors, ClipboardList, Headset
 } from "lucide-react";
 import { createClient } from "../lib/supabase/client";
 import PwaInstallButton from "./pwa-install-button";
@@ -238,6 +238,9 @@ export default function Home() {
           </Link>
           <Link href="/salon" className="nav-item" onClick={() => setMenuOpen(false)} style={{ textDecoration: "none" }}>
             <Scissors size={19} /><span>Salon & Beauty</span>
+          </Link>
+          <Link href="/support" className="nav-item" onClick={() => setMenuOpen(false)} style={{ textDecoration: "none" }}>
+            <Headset size={19} /><span>Support & Help</span>
           </Link>
           {!isCashier && <Link href="/reports" className="nav-item" onClick={() => setMenuOpen(false)} style={{ textDecoration: "none" }}>
             <BarChart3 size={19} /><span>Reports</span>
