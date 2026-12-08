@@ -104,13 +104,18 @@ export async function POST(request: NextRequest) {
       const { data: existing } = await admin.from("salon_notification_logs").select("status")
         .eq("appointment_id", appointment.id).eq("channel", channel).maybeSingle();
       if (existing?.status === "sent") return { channel, status: "sent" };
-      const attempt = channel === "sms"
-        ? await sendSms(phone, message)
-        : await sendWhatsApp(phone, appointment.customer_name, businessName, service.name, when);
+      let attempt: { status: "sent" | "skipped" | "failed"; id?: string; error?: string };
+      try {
+        attempt = channel === "sms"
+          ? await sendSms(phone, message)
+          : await sendWhatsApp(phone, appointment.customer_name, businessName, service.name, when);
+      } catch (sendError) {
+        attempt = { status: "failed", error: sendError instanceof Error ? sendError.message : "Provider delivery failed." };
+      }
       const log = {
         owner_id: ownerId, appointment_id: appointment.id, channel, recipient: "+" + phone,
-        status: attempt.status, provider_message_id: "id" in attempt ? attempt.id : "",
-        error_message: "error" in attempt ? attempt.error : "", updated_at: new Date().toISOString(),
+        status: attempt.status, provider_message_id: attempt.id || "",
+        error_message: attempt.error || "", updated_at: new Date().toISOString(),
       };
       const { error: logError } = await admin.from("salon_notification_logs").upsert(log, { onConflict: "appointment_id,channel" });
       if (logError) throw logError;
