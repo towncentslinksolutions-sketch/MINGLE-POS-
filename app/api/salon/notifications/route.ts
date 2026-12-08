@@ -73,13 +73,9 @@ export async function POST(request: NextRequest) {
     const { appointment_id } = await request.json();
     if (typeof appointment_id !== "string") return NextResponse.json({ error: "Appointment ID is required." }, { status: 400 });
 
+    const { data: ownerId, error: ownerError } = await auth.rpc("current_business_owner_id");
+    if (ownerError || !ownerId) return NextResponse.json({ error: "Your account is not linked to an active business." }, { status: 403 });
     const admin = adminClient();
-    const { data: membership, error: membershipError } = await admin.from("business_memberships")
-      .select("owner_id, role, active").eq("user_id", user.id).eq("active", true).maybeSingle();
-    if (membershipError) throw membershipError;
-    if (!membership) return NextResponse.json({ error: "Your account is not linked to a business." }, { status: 403 });
-
-    const ownerId = membership.owner_id;
     const { data: appointment, error: appointmentError } = await admin.from("salon_appointments")
       .select("id, owner_id, customer_name, customer_phone, notification_consent, starts_at, status, service_id")
       .eq("id", appointment_id).eq("owner_id", ownerId).maybeSingle();
